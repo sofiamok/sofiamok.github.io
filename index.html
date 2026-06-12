@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sofia · Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css"/>
+
+  <style>
+  
+
+    /* ==============================================
+                  DESIGN TOKENS
+       ============================================== */
+    :root {
+      --bg:        #f5f0e8;
+      --bg2:       #ede7db;
+      --bg3:       #e4ddd0;
+      --surface:   #faf7f2;
+      --border:    rgba(80,60,30,0.1);
+      --border-h:  rgba(80,60,30,0.22);
+      --text:      #1c1814;
+      --muted:     #6b6355;
+      --faint:     #a09080;
+      --accent:    #2d5be3;
+      --accent2:   #0e9f8a;
+      --accent3:   #c2410c;
+      --sans:      'Inter', sans-serif;
+      --serif:     'EB Garamond', serif;
+      --mono:      'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background-color 0.9s ease;
+    }
+
+    /* ── DOT GRID BACKGROUND PATTERN ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: radial-gradient(circle, rgba(100,75,40,0.18) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 90% 90% at 50% 50%, black 40%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 90% 90% at 50% 50%, black 40%, transparent 100%);
+    }
+
+    /* ── PAPER GRAIN TEXTURE ── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23grain)' opacity='1'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 200px 200px;
+    }
+
+    /* ── SCROLL PROGRESS ── */
+    #pb {
+      position: fixed; top: 0; left: 0; height: 2px; z-index: 300;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      width: 0; transition: width 0.08s linear;
+    }
+
+    /* ── PARTICLE CANVAS ── */
+    #pc {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none; opacity: 0.35;
+    }
+
+    /* ── CURSOR DOT ── */
+    #cdot {
+      position: fixed; z-index: 999; pointer-events: none;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent);
+      transform: translate(-50%,-50%);
+      transition: transform 0.1s, width 0.2s, height 0.2s, opacity 0.2s;
+      mix-blend-mode: multiply;
+    }
+    #cring {
+      position: fixed; z-index: 998; pointer-events: none;
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1.5px solid rgba(45,91,227,0.35);
+      transform: translate(-50%,-50%);
+      transition: left 0.12s ease, top 0.12s ease, width 0.25s, height 0.25s;
+    }
+    body:has(a:hover) #cdot, body:has(.btn:hover) #cdot { width: 14px; height: 14px; }
+    body:has(a:hover) #cring, body:has(.btn:hover) #cring { width: 52px; height: 52px; border-color: rgba(45,91,227,0.5); }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 1.1rem 3rem;
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(245,240,232,0.88); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.3s;
+    }
+    .nav-logo {
+      font-family: var(--mono); font-size: 13px;
+      color: var(--accent); text-decoration: none; letter-spacing: 0.04em;
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-size: 12px; color: var(--muted); text-decoration: none;
+      font-family: var(--sans); letter-spacing: 0.04em; font-weight: 500;
+      transition: color 0.2s; position: relative; text-transform: uppercase;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -3px; left: 0; right: 0;
+      height: 1.5px; background: var(--accent);
+      transform: scaleX(0); transition: transform 0.22s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); }
+    .nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); }
+
+    /* ── LAYOUT ── */
+    main { position: relative; z-index: 2; max-width: 960px; margin: 0 auto; padding: 0 3rem; }
+    section { padding: 7rem 0; }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: grid; grid-template-columns: 1fr 260px;
+      align-items: center; gap: 5rem; padding-top: 5rem;
+    }
+    .hero-eyebrow {
+      font-family: var(--mono); font-size: 11px; color: var(--accent);
+      letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 1.5rem;
+      opacity: 0; animation: fadeUp 0.6s ease 0.2s forwards;
+    }
+    .hero-name {
+      font-family: var(--serif); font-size: clamp(56px, 7vw, 96px);
+      font-weight: 400; line-height: 0.95; letter-spacing: -1px;
+      opacity: 0; animation: fadeUp 0.7s ease 0.35s forwards;
+    }
+    .hero-name .italic { font-style: italic; color: var(--accent); }
+    .hero-typed-wrap {
+      margin-top: 1.75rem; font-size: 17px; color: var(--muted);
+      font-weight: 400; min-height: 28px; letter-spacing: -0.01em;
+      opacity: 0; animation: fadeUp 0.7s ease 0.5s forwards;
+    }
+    .tcursor {
+      display: inline-block; width: 1.5px; height: 1em;
+      background: var(--accent); margin-left: 2px; vertical-align: middle;
+      animation: blink 0.9s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+    .hero-cta {
+      display: flex; gap: 1rem; margin-top: 2.5rem; flex-wrap: wrap;
+      opacity: 0; animation: fadeUp 0.7s ease 0.65s forwards;
+    }
+    .hero-scroll {
+      margin-top: 4rem; display: flex; align-items: center; gap: 12px;
+      opacity: 0; animation: fadeUp 0.7s ease 0.9s forwards;
+    }
+    .scroll-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+      animation: pulse 2.2s ease infinite;
+    }
+    @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.8);opacity:0.25} }
+    .scroll-line { width: 40px; height: 1px; background: var(--border-h); }
+    .scroll-txt { font-family: var(--mono); font-size: 10px; color: var(--faint); letter-spacing: 0.14em; }
+
+    /* ── PHOTO ── */
+    .photo-wrap { opacity: 0; animation: fadeUp 0.7s ease 0.5s forwards; }
+    .photo-frame {
+      position: relative; width: 240px; height: 300px;
+      border-radius: 14px; overflow: hidden;
+      box-shadow: 0 2px 40px rgba(0,0,0,0.1), 0 0 0 1px var(--border);
+      border: 6px solid rgba(45,91,227,0.3);
+    }
+    
+    .photo-frame::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(160deg, rgba(45,91,227,0.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .photo-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-placeholder {
+      width: 100%; height: 100%; background: var(--bg2);
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 12px; color: var(--faint);
+    }
+    .photo-placeholder .ph-icon { font-size: 40px; opacity: 0.5; }
+    .photo-placeholder span { font-family: var(--mono); font-size: 11px; text-align: center; line-height: 1.7; padding: 0 1.5rem; color: var(--muted); }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 0.72rem 1.5rem; border-radius: 6px;
+      font-size: 13px; font-weight: 500; text-decoration: none;
+      transition: all 0.2s; cursor: pointer; border: none;
+      font-family: var(--sans); letter-spacing: 0.01em;
+    }
+    .btn-primary { background: var(--text); color: #fff; }
+    .btn-primary:hover { background: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 24px rgba(45,91,227,0.25); }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border-h); }
+    .btn-ghost:hover { color: var(--text); border-color: var(--text); transform: translateY(-2px); }
+
+    /* ── DIVIDER ── */
+    .div-line {
+      width: 100%; height: 1px; background: var(--border);
+      position: relative;
+    }
+    .div-line::after {
+      content: ''; position: absolute; left: 0; top: 0; height: 1px;
+      width: 60px; background: var(--accent);
+    }
+
+    /* ── SECTION HEADERS ── */
+    .sh { display: flex; align-items: center; gap: 1.25rem; margin-bottom: 3.5rem; }
+    .sh-num { font-family: var(--mono); font-size: 11px; color: var(--faint); letter-spacing: 0.1em; }
+    .sh-title { font-family: var(--serif); font-size: 34px; font-weight: 400; font-style: italic; letter-spacing: -0.3px; }
+    .sh-line { flex: 1; height: 1px; background: var(--border); }
+
+    /* ── ABOUT ── */
+    #about { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .about-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 5rem; align-items: start; }
+    .about-text p { font-size: 16px; color: var(--muted); line-height: 1.9; margin-bottom: 1.5rem; font-weight: 300; }
+    .about-text p strong { color: var(--text); font-weight: 500; }
+    .about-stats { display: flex; flex-direction: column; gap: 1px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .stat-card {
+      background: var(--surface); padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border); transition: background 0.2s;
+    }
+    .stat-card:last-child { border-bottom: none; }
+    .stat-card:hover { background: var(--bg2); }
+    .stat-num { font-family: var(--serif); font-size: 36px; font-weight: 400; font-style: italic; color: var(--accent); letter-spacing: -1px; }
+    .stat-label { font-size: 12px; color: var(--faint); margin-top: 3px; font-family: var(--mono); letter-spacing: 0.04em; }
+
+    /* ── EXPERIENCE ── */
+    .exp-item {
+      display: grid; grid-template-columns: 160px 1fr; gap: 0 2.5rem;
+      padding: 2.5rem 0; border-top: 1px solid var(--border);
+      position: relative; transition: padding-left 0.3s;
+    }
+    .exp-item:last-child { border-bottom: 1px solid var(--border); }
+    .exp-item:hover { padding-left: 0.5rem; }
+    .exp-bar {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+      background: linear-gradient(180deg, var(--accent), var(--accent2));
+      transform: scaleY(0); transform-origin: top;
+      transition: transform 0.35s ease;
+    }
+    .exp-item:hover .exp-bar { transform: scaleY(1); }
+    .exp-date { font-family: var(--mono); font-size: 12px; color: var(--faint); margin-bottom: 8px; }
+    .exp-badge {
+      display: inline-block; font-family: var(--mono); font-size: 10px;
+      padding: 3px 8px; border-radius: 4px; letter-spacing: 0.06em;
+      background: rgba(45,91,227,0.07); color: var(--accent);
+      border: 1px solid rgba(45,91,227,0.15);
+    }
+    .exp-role { font-size: 20px; font-weight: 500; letter-spacing: -0.3px; }
+    .exp-co { font-size: 13px; color: var(--accent2); margin-top: 5px; font-weight: 400; }
+    .exp-desc { margin-top: 14px; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .exp-desc li { font-size: 14px; color: var(--muted); display: flex; gap: 12px; line-height: 1.7; }
+    .exp-desc li::before { content: '—'; color: var(--faint); flex-shrink: 0; }
+
+    /* ── SKILLS ── */
+    #skills { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
+    .skill-group {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.5rem;
+      transition: all 0.25s; position: relative; overflow: hidden;
+    }
+    .skill-group::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
+    }
+    .skill-group:hover { border-color: var(--border-h); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.06); }
+    .skill-group:hover::before { transform: scaleX(1); }
+    .sg-icon { font-size: 18px; margin-bottom: 12px; }
+    .sg-name { font-size: 11px; font-weight: 600; color: var(--text); margin-bottom: 12px; font-family: var(--sans); letter-spacing: 0.08em; text-transform: uppercase; }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .stag {
+      font-family: var(--mono); font-size: 11px; padding: 3px 9px;
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 4px; color: var(--muted); transition: all 0.18s; cursor: default;
+    }
+    .stag:hover { color: var(--text); border-color: var(--accent); background: rgba(45,91,227,0.06); }
+
+    /* ── PROJECTS ── */
+    .proj-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+    .proj-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 2rem;
+      transition: all 0.25s; position: relative; overflow: hidden;
+    }
+    .proj-card:hover { border-color: var(--border-h); transform: translateY(-4px); box-shadow: 0 16px 48px rgba(0,0,0,0.08); }
+    .proj-card::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
+    }
+    .proj-card:hover::after { transform: scaleX(1); }
+    .proj-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+    .proj-num { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+    .proj-arrow { color: var(--faint); font-size: 16px; transition: all 0.2s; }
+    .proj-card:hover .proj-arrow { color: var(--accent); transform: translate(3px,-3px); }
+    .proj-name { font-size: 17px; font-weight: 500; letter-spacing: -0.2px; margin-bottom: 10px; }
+    .proj-desc { font-size: 13px; color: var(--muted); line-height: 1.75; }
+    .proj-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 1.25rem; }
+    .ptag {
+      font-family: var(--mono); font-size: 10px; padding: 3px 9px;
+      background: rgba(14,159,138,0.07); border: 1px solid rgba(14,159,138,0.18);
+      border-radius: 4px; color: var(--accent2);
+    }
+
+    /* ── CLUBS ── */
+    #clubs { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .clubs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+    .club-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.75rem;
+      transition: all 0.25s; display: flex; gap: 1.25rem; align-items: flex-start;
+    }
+    .club-card:hover { border-color: var(--border-h); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.06); }
+    .club-icon-wrap {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: rgba(45,91,227,0.08); border: 1px solid rgba(45,91,227,0.15);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 20px;
+    }
+    .club-name { font-size: 15px; font-weight: 500; letter-spacing: -0.1px; margin-bottom: 6px; }
+    .club-role { font-size: 12px; color: var(--accent); font-family: var(--mono); margin-bottom: 8px; }
+    .club-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+    /* ── EXTRACURRICULARS ── */
+    .extras-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+    .extra-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.5rem 1.75rem;
+      transition: all 0.22s; display: flex; align-items: center; gap: 1rem;
+    }
+    .extra-item:hover { border-color: var(--border-h); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.05); }
+    .extra-dot {
+      width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+      background: var(--accent);
+    }
+    .extra-dot.green { background: var(--accent2); }
+    .extra-dot.orange { background: var(--accent3); }
+    .extra-name { font-size: 14px; font-weight: 500; }
+    .extra-sub { font-size: 12px; color: var(--faint); margin-top: 2px; }
+
+    /* ── CONTACT ── */
+    .contact-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: start; }
+    .contact-h { font-family: var(--serif); font-size: clamp(36px, 4.5vw, 54px); font-weight: 400; line-height: 1.05; margin-bottom: 1.25rem; letter-spacing: -0.5px; }
+    .contact-h em { font-style: italic; color: var(--accent); }
+    .contact-sub { font-size: 15px; color: var(--muted); line-height: 1.8; margin-bottom: 2rem; font-weight: 300; }
+    .contact-links { display: flex; flex-direction: column; gap: 0.875rem; }
+    .contact-link {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1rem 1.25rem; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 12px;
+      text-decoration: none; transition: all 0.22s;
+    }
+    .contact-link:hover { border-color: var(--border-h); transform: translateX(4px); box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    .cl-icon {
+      font-size: 15px; width: 38px; height: 38px;
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 9px; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: all 0.2s;
+    }
+    .contact-link:hover .cl-icon { background: rgba(45,91,227,0.08); border-color: rgba(45,91,227,0.2); }
+    .cl-label { font-size: 11px; color: var(--faint); font-family: var(--mono); letter-spacing: 0.04em; }
+    .cl-val { font-size: 14px; color: var(--text); font-weight: 500; margin-top: 2px; }
+
+    /* ── COURSEWORK ── */
+    #coursework { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .courses-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+    .course-col-title {
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.1em; color: var(--faint); font-family: var(--sans);
+      margin-bottom: 1.25rem; padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .course-list { display: flex; flex-direction: column; gap: 0; }
+    .course-item {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 0.75rem 0; border-bottom: 1px solid var(--border);
+      transition: padding-left 0.2s;
+      gap: 1rem;
+    }
+    .course-item:last-child { border-bottom: none; }
+    .course-item:hover { padding-left: 0.5rem; }
+    .course-name { font-size: 14px; font-weight: 400; color: var(--text); }
+    .course-code { font-family: var(--mono); font-size: 11px; color: var(--faint); white-space: nowrap; flex-shrink: 0; }
+    .course-badge {
+      font-family: var(--mono); font-size: 10px; padding: 2px 8px;
+      border-radius: 4px; white-space: nowrap; flex-shrink: 0;
+    }
+    .course-badge.finance { background: rgba(45,91,227,0.08); color: var(--accent); border: 1px solid rgba(45,91,227,0.15); }
+    .course-badge.analytics { background: rgba(14,159,138,0.08); color: var(--accent2); border: 1px solid rgba(14,159,138,0.15); }
+    .course-badge.cs { background: rgba(194,65,12,0.08); color: var(--accent3); border: 1px solid rgba(194,65,12,0.15); }
+    .course-badge.econ { background: rgba(120,80,20,0.08); color: #7a5010; border: 1px solid rgba(120,80,20,0.15); }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative; z-index: 2; text-align: center;
+      padding: 2rem; border-top: 1px solid var(--border);
+      font-family: var(--mono); font-size: 11px; color: var(--faint); letter-spacing: 0.06em;
+      background: var(--surface);
+    }
+
+    /* ── REVEAL ANIMATION ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 740px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { gap: 1.25rem; }
+      main { padding: 0 1.5rem; }
+      #hero { grid-template-columns: 1fr; gap: 2.5rem; padding-top: 7rem; }
+      .photo-frame { width: 180px; height: 220px; margin: 0 auto; }
+      .about-grid, .contact-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+      .exp-item { grid-template-columns: 1fr; }
+      .exp-date { display: inline; margin-right: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="pb"></div>
+<canvas id="pc"></canvas>
+<div id="cdot"></div>
+<div id="cring"></div>
+
+<!-- ═══════════════════════════════════════
+                NAVIGATION
+     ═══════════════════════════════════════ -->
+<nav>
+  <a class="nav-logo" href="#">SM_</a>   
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#clubs">Clubs</a></li>
+    <li><a href="#coursework">Courses</a></li>
+    <li><a href="#extras">Interests</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- ═══════════════════════════════════
+                    HERO
+       ═══════════════════════════════════ -->
+  <section id="hero">
+    <div>
+      <div class="hero-eyebrow">Finance · Analytics · Computer Science  · Economics </div>
+      <h1 class="hero-name">
+        Sofia<br>                          
+        <span class="italic">Mokrytski.</span> 
+      </h1>
+      <div class="hero-typed-wrap">
+        <span id="typed"></span><span class="tcursor"></span>
+      </div>
+      <div class="hero-cta">
+        <a href="#contact" class="btn btn-primary">Get in touch →</a>
+        <a href="Sofia%20Mokrytski.pdf" class="btn btn-ghost" target="_blank">View Resume ↗</a>       
+      </div>
+      <div class="hero-scroll">
+        <div class="scroll-dot"></div>
+        <div class="scroll-line"></div>
+        <span class="scroll-txt">SCROLL</span>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════
+                  PHOTO 
+         ═══════════════════════════════ -->
+    <div class="photo-wrap">
+      <div class="photo-frame">
+        <img class="photo-img" src="photo.jpg" alt="Sofia Mokrytski" /> 
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════
+                   ABOUT 
+       ═══════════════════════════════════ -->
+  <section id="about">
+    <div class="sh" data-aos="fade-up">
+      <span class="sh-num">01</span>
+      <h2 class="sh-title">About me</h2>
+      <div class="sh-line"></div>
+    </div>
+    <div class="about-grid">
+      <div class="about-text" data-aos="fade-up" data-aos-delay="80">
+        <p>I'm a <strong>Finance & Business Analytics</strong> graduate from Drexel University's LeBow College of Business, with minors in Computer Science and Economics. I'm passionate about global markets, international economics, macroeconomics, and where data science and analytics meet real-world decision-making.</p>
+        <p>Through co-ops at <strong>BlackRock, JPMorgan Chase,</strong> and <strong>College Ave Student Loans</strong>, I built hands-on experience in portfolio management, cash trading, macroeconomic analysis, credit research, financial analysis, financial / accounting reporting, and API-based data engineering. I worked on problems at institutional scale, not just in theory.</p>
+        <p>Currently exploring opportunities in various areas across finance and analytics including <strong> global markets, risk analytics, investment research, economics / research, consulting, and data-driven finance</strong>. I thrive at the intersection of data, economics, and strategy. I'm always excited to work on hard problems with sharp driven teams.</p>
+        <p> I'm also interested in pursuing a <strong>master's degree</strong>, whether that's in <strong>finance, finance and applied economic, data science, or economics and strategy.</strong> I'm open to opportunities in major US cities including <strong>Boston, New York, Philadelphia, DC, Chicago, LA, San Francisco,</strong> as well as internationally in cities like <strong>London, Paris, and Milan.</strong> I love to travel and am genuinely excited by the idea of building a career across borders. </p>
+
+      </div>
+      <div class="about-stats" data-aos="fade-up" data-aos-delay="180">
+        <div class="stat-card">
+          <div class="stat-num">3</div>
+          <div class="stat-label">// Top-firm co-ops</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">6+</div>
+          <div class="stat-label">// Tools & languages</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">'26</div>
+          <div class="stat-label">// Drexel LeBow graduate</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">2</div>
+          <div class="stat-label">// Majors</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">4+</div>
+          <div class="stat-label">// Individual and Co-op projects</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════
+                  EXPERIENCE 
+       ═══════════════════════════════════ -->
+  <section id="experience">
+    <div class="sh" data-aos="fade-up">
+      <span class="sh-num">02</span>
+      <h2 class="sh-title">Experience</h2>
+      <div class="sh-line"></div>
+    </div>
+
+    
+    <div class="exp-item" data-aos="fade-up">
+      <div class="exp-bar"></div>
+      <div>
+        <div class="exp-date">2024-2025</div>         
+        <div class="exp-badge">co-op</div>        
+      </div>
+      <div>
+        <div class="exp-role">Cash Trading Assistant</div>                         
+        <div class="exp-co">BlackRock · Philadelphia, PA</div>           
+        <ul class="exp-desc">
+          <li>Supported daily cash management for $80B+ across ETF, CTF, and money market portfolios, maintaining real-time accuracy across trading and operations workflows.</li>
+          <li>Tracked yield curve shifts and repo rate movements, synthesizing impacts on portfolio duration and short-term rate positioning for trader and strategist review.</li>
+          <li>Built weekly basis-point movement reports on MMF AUM, rate spreads, and asset flows, contributing directly to fixed income portfolio analytics.</li>
+          <li>Pulled and processed Bloomberg Terminal data to support daily reporting on rate spreads, asset flows, and portfolio positioning across fixed income instruments.</li>
+          <li>Prepared materials and coordinated biweekly Investment Strategy Group (ISG) and Credit Research meetings, compiling portfolio data, macro updates, and credit summaries to support senior-level discussion and decision-making, working closely with the London office on cross-regional alignment.</li>
+          <li>Distributed daily cash position reports to cross-functional departments, summarizing ETF, CTF, and money market fund standings, current yield levels, and overnight repo activity.</li>
+          <li>Developed and implemented process automation tools that streamlined recurring operational workflows, reducing manual effort and improving team efficiency across cash management tasks.</li>
+          <li>Collaborated with Credit Research on issuer evaluations and short-term credit risk analysis.</li>                    
+        </ul>
+      </div>
+    </div>
+
+    <div class="exp-item" data-aos="fade-up">
+      <div class="exp-bar"></div>
+      <div>
+        <div class="exp-date">2023-2024</div>
+        <div class="exp-badge">co-op</div>
+      </div>
+      <div>
+        <div class="exp-role">Trust Professional Analyst</div>
+        <div class="exp-co">JPMorgan Chase · Newark, DE</div>
+        <ul class="exp-desc">
+          <li>Processed and reconciled daily trust transactions across $250M+ in client assets with full regulatory compliance and zero material errors.</li>
+          <li>Designed Excel automations that cut reconciliation time by 20%, improving reporting accuracy and freeing bandwidth for higher-value analysis.</li>
+          <li>Supported trust accounts across two regional markets, Northern California and Southern markets including Texas, assisting Trust Administrators with daily portfolio modifications and account-level updates.</li>
+          <li>Gained cross-departmental exposure under Wealth Management, collaborating with multiple teams to understand how large language models and AI tools are being integrated into trust operations and client service workflows.</li>
+          <li>Analyzed sub-account activity alongside senior trust officers, identifying $5M+ in cross-sell opportunities through portfolio-level pattern recognition.</li>
+          <li>Managed dual-ledger compliance on DAR and Payment Connect tickets, reducing financial exposure and streamlining audit readiness.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="exp-item" data-aos="fade-up">
+      <div class="exp-bar"></div>
+      <div>
+        <div class="exp-date">2022-2023</div>
+        <div class="exp-badge">co-op</div>
+      </div>
+      <div>
+        <div class="exp-role">Finance and Accounting Intern</div>
+        <div class="exp-co">College Ave Student Loans · Wilmington, DE</div>
+        <ul class="exp-desc">
+          <li>Processed $1M+ in monthly school refunds with full accuracy and on-time completion across high-volume disbursement cycles.</li>
+          <li>Reconciled $5-10M in weekly disbursement accounts, resolving discrepancies and maintaining compliance with internal controls and audit standards.</li>
+          <li>Built and maintained advanced Excel models using pivot tables, VLOOKUP, XLOOKUP, and dynamic named ranges to track disbursement activity and flag reconciliation discrepancies across high-volume accounts.</li>
+          <li>Designed pivot table dashboards to summarize weekly refund volumes and charge-off trends, giving leadership a faster view into patterns.</li>
+          <li>Recorded charge-off collections and journal entries in NetSuite, supporting accurate financial reporting and preparing documentation for external audits.</li>
+          <li>Partnered with Finance and Operations to validate bond disbursement tracking and improve funding report reliability.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════
+       SKILLS — add / remove tags freely
+       ═══════════════════════════════════ -->
+  <section id="skills">
+    <div class="sh" data-aos="fade-up">
+      <span class="sh-num">03</span>
+      <h2 class="sh-title">Skills</h2>
+      <div class="sh-line"></div>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-group" data-aos="fade-up" data-aos-delay="0">
+        <div class="sg-icon">⌨</div>
+        <div class="sg-name">Languages</div>
+        <div class="skill-tags">
+          <span class="stag">Python</span>
+          <span class="stag">C</span>
+          <span class="stag">JavaScript</span>
+          <span class="stag">VBA</span>
+          <span class="stag">R</span>
+          <span class="stag">SQL</span>
+          <span class="stag">Stata</span>
+          <span class="stag">SAS</span>
+        </div>
+      </div>
+      <div class="skill-group" data-aos="fade-up" data-aos-delay="140">
+        <div class="sg-icon">🛠</div>
+        <div class="sg-name">Tools</div>
+        <div class="skill-tags">
+          <span class="stag">Excel</span>
+          <span class="stag">Tableau</span>
+          <span class="stag">Bloomberg Terminal</span>
+          <span class="stag">Aladdin - BlackRock</span>
+          <span class="stag">APIs</span>
+        </div>
+      </div>
+
+      <div class="skill-group" data-aos="fade-up" data-aos-delay="210">
+        <div class="sg-icon">📊</div>
+        <div class="sg-name"> Domain Knowledge</div>
+        <div class="skill-tags">
+          <span class="stag">Yield curve dynamic</span>
+          <span class="stag">Fixed income</span>
+          <span class="stag">Capital markets</span>
+          <span class="stag">cash management</span>
+          <span class="stag">repo markets</span>
+          <span class="stag">Financial modeling</span>
+          <span class="stag">Valuation</span>
+          <span class="stag">Risk Analysis</span>
+          <span class="stag">Wealth management</span>
+          <span class="stag">Credit research</span>
+          <span class="stag">International economics</span>
+          <span class="stag">Macroeconomic analysis</span>
+          <span class="stag">Time-Series forecasting</span>
+        </div>
+      </div>
+      <div class="skill-group" data-aos="fade-up" data-aos-delay="350">
+        <div class="sg-icon">🎯</div>
+        <div class="sg-name">Behavioral</div>
+        <div class="skill-tags">
+          <span class="stag"> Time Management</span>
+          <span class="stag"> Communication</span>
+          <span class="stag">Data storytelling</span>
+          <span class="stag"> Public speaking</span>
+          <span class="stag">Structured problem solving</span>
+          <span class="stag">Attention to detail</span>
+          <span class="stag">Team collaboration</span>
+        </div>
+      </div>
+      <div class="skill-group" data-aos="fade-up" data-aos-delay="280">
+        <div class="sg-icon">🌐</div>
+        <div class="sg-name">Languages</div>
+        <div class="skill-tags">
+          <span class="stag">English (native)</span>
+          <span class="stag">Ukrainian (native)</span>
+          <span class="stag">Russian (near-native)</span>
+          <span class="stag">French (proficient)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════
+                  PROJECTS
+       ═══════════════════════════════════ -->
+  <section id="projects">
+    <div class="sh" data-aos="fade-up">
+      <span class="sh-num">04</span>
+      <h2 class="sh-title">Projects</h2>
+      <div class="sh-line"></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 3rem;">
+
+      <!-- INDIVIDUAL PROJECTS -->
+      <div>
+        <div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--faint); font-family: var(--sans); margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);">Personal Projects</div>
+        <div class="proj-grid">
+    
+          <div class="proj-card" data-aos="fade-up" data-aos-delay="0">
+            <div class="proj-top"><span class="proj-num">01 —</span><span class="proj-arrow">↗</span></div>
+            <div class="proj-name">Spotify Data Analytics</div>
+            <div class="proj-desc">Pulled personal Spotify listening data via the Spotify API to conduct a self-analysis of listening habits, comparing results against Spotify Wrapped's yearly summary. Explored patterns in top artists, genres, listening time, and mood trends over time.</div>
+            <div class="proj-tags"><span class="ptag">Python</span><span class="ptag">Spotify API</span><span class="ptag">pandas</span><span class="ptag">Data Viz</span></div>
+          </div>
+    
+          <div class="proj-card" data-aos="fade-up" data-aos-delay="100">
+            <div class="proj-top"><span class="proj-num">02 —</span><span class="proj-arrow">↗</span></div>
+            <div class="proj-name">Personal Portfolio Website</div>
+            <div class="proj-desc">Designed and built this portfolio site from scratch using HTML, CSS, and JavaScript. Features include a particle network background, scroll-driven animations, a typing effect, custom cursor, AOS scroll reveals, and a fully responsive layout.</div>
+            <div class="proj-tags"><span class="ptag">HTML</span><span class="ptag">CSS</span><span class="ptag">JavaScript</span><span class="ptag">GitHub Pages</span></div>
+          </div>
+    
+          <div class="proj-card" data-aos="fade-up" data-aos-delay="200">
+            <div class="proj-top"><span class="proj-num">03 —</span><span class="proj-arrow">↗</span></div>
+            <div class="proj-name">Stock Market Sentiment Tracker</div>
+            <div class="proj-desc">Built a simple tool that pulls financial news headlines and runs basic sentiment analysis to classify market mood as bullish, bearish, or neutral for a given ticker. A practical intro to NLP applied to real financial data.</div>
+            <div class="proj-tags"><span class="ptag">Python</span><span class="ptag">NLP</span><span class="ptag">APIs</span><span class="ptag">pandas</span></div>
+          </div>
+    
+        </div>
+      </div>
+    
+      <!-- CLASS PROJECTS -->
+      <div>
+        <div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--faint); font-family: var(--sans); margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);">Class Projects</div>
+        <div class="proj-grid">
+    
+          <div class="proj-card" data-aos="fade-up" data-aos-delay="0">
+            <div class="proj-top"><span class="proj-num">01 —</span><span class="proj-arrow">↗</span></div>
+            <div class="proj-name">NFL Weather & Home Field Advantage</div>
+            <div class="proj-desc">Used R to pull a dataset of NFL game statistics and test whether weather conditions and geographic region impact team performance. Analyzed whether teams in certain climates hold a measurable home game advantage using regression and hypothesis testing.</div>
+            <div class="proj-tags"><span class="ptag">R</span><span class="ptag">Regression</span><span class="ptag">Statistics</span><span class="ptag">Business Analytics</span></div>
+          </div>
+    
+          <div class="proj-card" data-aos="fade-up" data-aos-delay="100">
+            <div class="proj-top"><span class="proj-num">02 —</span><span class="proj-arrow">↗</span></div>
+            <div class="proj-name">Airbnb Market Analysis — Lisbon</div>
+            <div class="proj-desc">Senior analytics project using Airbnb and Kaggle datasets to analyze Lisbon's short-term rental market. Investigated which neighborhoods have higher listing concentrations relative to total properties and population, and how average nightly prices vary by area. Conducted in-depth analysis in Python.</div>
+            <div class="proj-tags"><span class="ptag">Python</span><span class="ptag">Kaggle</span><span class="ptag">pandas</span><span class="ptag">Data Analytics</span><span class="ptag">Geospatial</span></div>
+          </div>
+    
+          <div class="proj-card" data-aos="fade-up" data-aos-delay="200">
+            <div class="proj-top"><span class="proj-num">03 —</span><span class="proj-arrow">↗</span></div>
+            <div class="proj-name">Flavor Match — Recipe & Music Web App</div>
+            <div class="proj-desc">Built a full-stack web app with a team that lets users search recipes by keyword, browse cuisines on an interactive world map, and auto-generate a Spotify playlist based on the mood and keywords of their selected recipe. Integrated multiple APIs including Spotify, a recipe API, and an AI assistant.</div>
+            <div class="proj-tags"><span class="ptag">HTML</span><span class="ptag">CSS</span><span class="ptag">JavaScript</span><span class="ptag">Spotify API</span><span class="ptag">Full Stack</span></div>
+          </div>
+    
+          <div class="proj-card" data-aos="fade-up" data-aos-delay="300">
+            <div class="proj-top"><span class="proj-num">04 —</span><span class="proj-arrow">↗</span></div>
+            <div class="proj-name">AI Agent Development</div>
+            <div class="proj-desc">Built multiple AI agents in Python designed to complete goal-oriented tasks and compete in game environments. Implemented core AI algorithms including search, constraint satisfaction, reinforcement learning, and decision-making under uncertainty.</div>
+            <div class="proj-tags"><span class="ptag">Python</span><span class="ptag">AI Agents</span><span class="ptag">Reinforcement Learning</span><span class="ptag">Search Algorithms</span></div>
+          </div>
+    
+        </div>
+      </div>
+    
+      <!-- RESEARCH -->
+      <div>
+        <div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--faint); font-family: var(--sans); margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);">Research</div>
+        <div class="proj-grid">
+    
+          <div class="proj-card" data-aos="fade-up" data-aos-delay="0">
+            <div class="proj-top"><span class="proj-num">01 —</span><span class="proj-arrow">↗</span></div>
+            <div class="proj-name">AI & ESG — Global Impact Research</div>
+            <div class="proj-desc">Collaborated with a Drexel University professor to research how artificial intelligence is shaping ESG outcomes globally. Examined both the positive impacts such as improved sustainability reporting and climate modeling, and the negative consequences including energy consumption, algorithmic bias, and governance risks.</div>
+            <div class="proj-tags"><span class="ptag">Research</span><span class="ptag">ESG</span><span class="ptag">AI Policy</span><span class="ptag">Economics</span></div>
+          </div>
+    
+        </div>
+      </div>
+  </section>
+
+  <!-- ═══════════════════════════════════
+                    CLUBS 
+       ═══════════════════════════════════ -->
+  <section id="clubs">
+    <div class="sh" data-aos="fade-up">
+      <span class="sh-num">06</span>
+      <h2 class="sh-title">Campus Involvement</h2>
+      <div class="sh-line"></div>
+    </div>
+    <div class="clubs-grid">
+      <div class="club-card" data-aos="fade-up" data-aos-delay="0">
+        <div class="club-icon-wrap">📈</div>
+        <div>
+          <div class="club-name">Finance & Investment Club</div>    
+          <div class="club-role">Member </div>          
+          <div class="club-desc">Participated in mock portfolio simulations, gaining hands-on exposure to equity selection, portfolio construction, and investment decision-making in a structured team environment.</div>
+      </div>
+    </div>
+      <div class="club-card" data-aos="fade-up" data-aos-delay="80">
+        <div class="club-icon-wrap">🌐</div>
+        <div>
+          <div class="club-name">Women in Business</div>            
+          <div class="club-role">Member</div>                        
+          <div class="club-desc">Connected with professional mentors and participated in leadership development workshops.</div>  
+        </div>
+      </div>
+      <div class="club-card" data-aos="fade-up" data-aos-delay="160">
+        <div class="club-icon-wrap">🎓</div>
+        <div>
+          <div class="club-name">Economics Society</div>            
+          <div class="club-role">Member</div>                       
+          <div class="club-desc">Attended speaker events and networking sessions with economics professionals, academics, and fellow students, building connections across finance, research, and policy fields.</div>
+        </div>
+      </div>
+      <!-- Add more clubs by copying a club-card block above -->
+      <div class="club-card" data-aos="fade-up" data-aos-delay="160">
+        <div class="club-icon-wrap">📊</div>
+        <div>
+          <div class="club-name">Consulting Group</div>            
+          <div class="club-role">Member</div>                       
+          <div class="club-desc">Attended consulting events and case presentations, gaining exposure to structured problem solving frameworks, client communication strategies, and how consulting teams approach real business challenges.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════
+                  COURSEWORK
+       ═══════════════════════════════════ -->
+  <section id="coursework">
+    <div class="sh" data-aos="fade-up">
+      <span class="sh-num">07</span>
+      <h2 class="sh-title">Relevant Coursework</h2>
+      <div class="sh-line"></div>
+    </div>
+    <div class="courses-layout">
+      <!-- LEFT COLUMN -->
+      <div data-aos="fade-up" data-aos-delay="60">
+        <div class="course-col-title">Finance & Economics</div>
+        <div class="course-list">
+          <!-- EDIT: change course names, codes, and badge types -->
+          <!-- badge types: finance / analytics / cs / econ -->
+          <div class="course-item">
+            <span class="course-name">Interm Corporate Finance</span>
+            <span class="course-badge finance">finance</span>
+          </div>
+          <div class="course-item">
+            <span class="course-name">Investment Securities & Valuations</span>
+            <span class="course-badge finance">finance</span>
+          </div>
+          <div class="course-item">
+            <span class="course-name">Financial Institutions & Markets</span>
+            <span class="course-badge finance">finance</span>
+          </div>
+          <div class="course-item">
+            <span class="course-name">Risk Management</span>
+            <span class="course-badge finance">finance</span>
+          </div>
+          <div class="course-item">
+            <span class="course-name">Intermediate Micro & Macroeconomics</span>
+            <span class="course-badge econ">econ</span>
+          </div>
+          <div class="course-item">
+            <span class="course-name">Big Data Economics</span>
+            <span class="course-badge econ">econ</span>
+          </div>
+          <div class="course-item">
+            <span class="course-name">Behavioral Economics</span>
+            <span class="course-badge econ">econ</span>
+          </div>
+        </div>
+      </div>
+      <!-- RIGHT COLUMN -->
+      <div data-aos="fade-up" data-aos-delay="140">
+        <div class="course-col-title">Analytics & Computer Science</div>
+        <div class="course-list">
+          <div class="course-item">
+            <span class="course-name">Business Analytics & Data Mining</span>
+            <span class="course-badge analytics">analytics</span>
+          </div>
+          <div class="course-item">
+            <span class="course-name">Econometrics</span>
+            <span class="course-badge analytics">analytics</span>
+          </div>
+          <div class="course-item">
+            <span class="course-name">Artificial Intelligence</span>
+            <span class="course-badge cs">cs</span>
+          </div>
+          <div class="course-item">
+            <span class="course-name">Web Development</span>
+            <span class="course-badge cs">cs</span>
+          </div>
+          <div class="course-item">
+            <span class="course-name">Data Structures & Algorithms</span>
+            <span class="course-badge cs">cs</span>
+          </div>
+          <div class="course-item">
+            <span class="course-name">Busn Analytics Senior Project</span>
+            <span class="course-badge analytics">analytics</span>
+          </div>
+          <div class="course-item">
+            <span class="course-name">Database Design & Implementation</span>
+            <span class="course-badge analytics">analytics</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════
+       EXTRACURRICULARS & INTERESTS
+       ═══════════════════════════════════ -->
+  <section id="extras">
+    <div class="sh" data-aos="fade-up">
+      <span class="sh-num">08</span>
+      <h2 class="sh-title">Interests</h2>
+      <div class="sh-line"></div>
+    </div>
+    <div class="extras-grid">
+     <!-- EDUCATION & CERTIFICATIONS -->
+<div class="extra-item" data-aos="fade-up" data-aos-delay="0">
+  <div class="extra-dot"></div>
+  <div>
+    <div class="extra-name">Graduate School</div>
+    <div class="extra-sub">MSc Economics, Finance, or Data Science</div>
+  </div>
+</div>
+<div class="extra-item" data-aos="fade-up" data-aos-delay="60">
+  <div class="extra-dot"></div>
+  <div>
+    <div class="extra-name">Finance Certifications</div>
+    <div class="extra-sub">CFA, FRM & financial licenses</div>
+  </div>
+</div>
+
+<!-- FINANCE & MARKETS -->
+<div class="extra-item" data-aos="fade-up" data-aos-delay="120">
+  <div class="extra-dot green"></div>
+  <div>
+    <div class="extra-name">Capital Markets</div>
+    <div class="extra-sub">Fixed income, rates & trading</div>
+  </div>
+</div>
+<div class="extra-item" data-aos="fade-up" data-aos-delay="180">
+  <div class="extra-dot green"></div>
+  <div>
+    <div class="extra-name">Macroeconomics & Research</div>
+    <div class="extra-sub">Monetary policy, global markets & applied research</div>
+  </div>
+</div>
+<div class="extra-item" data-aos="fade-up" data-aos-delay="240">
+  <div class="extra-dot green"></div>
+  <div>
+    <div class="extra-name">AI in Finance</div>
+    <div class="extra-sub">AI development & implementation in financial services</div>
+  </div>
+</div>
+
+<!-- PERSONAL PROJECTS -->
+<div class="extra-item" data-aos="fade-up" data-aos-delay="300">
+  <div class="extra-dot orange"></div>
+  <div>
+    <div class="extra-name">Sports Analytics</div>
+    <div class="extra-sub">Data-driven performance & market analysis</div>
+  </div>
+</div>
+<div class="extra-item" data-aos="fade-up" data-aos-delay="360">
+  <div class="extra-dot orange"></div>
+  <div>
+    <div class="extra-name">Market Analytics</div>
+    <div class="extra-sub">Personal projects tracking financial trends</div>
+  </div>
+</div>
+<div class="extra-item" data-aos="fade-up" data-aos-delay="420">
+  <div class="extra-dot orange"></div>
+  <div>
+    <div class="extra-name">Data Visualization</div>
+    <div class="extra-sub">Tableau, Python & D3</div>
+  </div>
+</div>
+
+<!-- TRAVEL & CULTURE -->
+<div class="extra-item" data-aos="fade-up" data-aos-delay="480">
+  <div class="extra-dot"></div>
+  <div>
+    <div class="extra-name">Travel</div>
+    <div class="extra-sub">Exploring cities across Europe & beyond</div>
+  </div>
+</div>
+<div class="extra-item" data-aos="fade-up" data-aos-delay="600">
+  <div class="extra-dot"></div>
+  <div>
+    <div class="extra-name">Exploring New Cultures</div>
+    <div class="extra-sub">Food, history, new languages & local traditions worldwide</div>
+  </div>
+</div>
+
+<!-- HOBBIES -->
+<div class="extra-item" data-aos="fade-up" data-aos-delay="660">
+  <div class="extra-dot green"></div>
+  <div>
+    <div class="extra-name">Baking</div>
+    <div class="extra-sub">Breads, pastries & trying new recipes</div>
+  </div>
+</div>
+<div class="extra-item" data-aos="fade-up" data-aos-delay="720">
+  <div class="extra-dot green"></div>
+  <div>
+    <div class="extra-name">Reading</div>
+    <div class="extra-sub"> Fiction, Fantasy, Classic, Dystopian novels</div>
+  </div>
+</div>
+  </section>
+
+  <!-- ═══════════════════════════════════
+                  CONTACT
+       ═══════════════════════════════════ -->
+  <section id="contact">
+    <div class="sh" data-aos="fade-up">
+      <span class="sh-num">09</span>
+      <h2 class="sh-title">Contact</h2>
+      <div class="sh-line"></div>
+    </div>
+    <div class="contact-inner">
+      <div data-aos="fade-up">
+        <h3 class="contact-h">Let's work<br><em>together.</em></h3>
+        <p class="contact-sub">Open to full-time roles in finance, economic research, and data analytics. Always happy to connect, even just to chat.</p>
+        <a href="mailto:sofiamokrytski@gmail.com" class="btn btn-primary">Say hello →</a>  
+      </div>
+      <div class="contact-links" data-aos="fade-up" data-aos-delay="100">
+        <!-- EDIT: update all href values and displayed text -->
+        <a href="mailto:sofiamokrytski@gmail.com" class="contact-link">
+          <div class="cl-icon">✉</div>
+          <div><div class="cl-label">email</div><div class="cl-val">sofiamokrytski@gmail.com</div></div>
+        </a>
+        <a href="https://linkedin.com/in/sofiamokrytski/" target="_blank" class="contact-link">
+          <div class="cl-icon">💼</div>
+          <div><div class="cl-label">linkedin</div><div class="cl-val">linkedin.com/in/sofiamokrytski/</div></div>
+        </a>
+        <a href="https://github.com/sofiamok/" target="_blank" class="contact-link">
+          <div class="cl-icon">⌨</div>
+          <div><div class="cl-label">github</div><div class="cl-val">github.com/sofiamok/</div></div>
+        </a>
+        <a href="Sofia%20Mokrytski.pdf" target="_blank" class="contact-link">
+          <div class="cl-icon">📄</div>
+          <div><div class="cl-label">resume</div><div class="cl-val">Download PDF</div></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>designed &amp; built by Sofia Mokrytski· 2026</footer>   
+
+<!-- ═══════════ SCRIPTS ═══════════ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script>
+AOS.init({ duration: 700, easing: 'ease-out-cubic', once: true, offset: 60 });
+
+/* ── PARTICLES (light-mode version — soft blue/teal) ── */
+(function(){
+  const cv = document.getElementById('pc'), ctx = cv.getContext('2d');
+  let W, H, pts = [];
+  const N = 80;
+  function resize(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+  resize(); addEventListener('resize', resize);
+  let mx=-999, my=-999;
+  addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+  const cols = ['45,91,227','14,159,138','194,65,12'];
+  function r(a,b){ return a+Math.random()*(b-a); }
+  for(let i=0;i<N;i++) pts.push({ x:r(0,W),y:r(0,H),vx:r(-0.15,0.15),vy:r(-0.2,-0.04),rad:r(0.8,2),a:r(0.08,0.35),col:cols[Math.floor(Math.random()*cols.length)] });
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++){
+      const dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y, d=Math.hypot(dx,dy);
+      if(d<120){ ctx.beginPath(); ctx.strokeStyle=`rgba(45,91,227,${0.06*(1-d/120)})`; ctx.lineWidth=0.4; ctx.moveTo(pts[i].x,pts[i].y); ctx.lineTo(pts[j].x,pts[j].y); ctx.stroke(); }
+    }
+    pts.forEach(p=>{
+      const dx=p.x-mx, dy=p.y-my, d=Math.hypot(dx,dy);
+      if(d<100){ p.vx+=(dx/d)*0.04; p.vy+=(dy/d)*0.04; }
+      p.vx*=0.99; p.vy*=0.99;
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.y<-5){ p.y=H+5; p.x=r(0,W); }
+      if(p.x<-5) p.x=W+5; if(p.x>W+5) p.x=-5;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.rad,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${p.col},${p.a})`; ctx.fill();
+    });
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+/* ── CUSTOM CURSOR ── */
+const cdot = document.getElementById('cdot'), cring = document.getElementById('cring');
+let cx=innerWidth/2, cy=innerHeight/2;
+addEventListener('mousemove', e=>{ cx=e.clientX; cy=e.clientY; });
+(function cur(){ cdot.style.left=cx+'px'; cdot.style.top=cy+'px'; cring.style.left=cx+'px'; cring.style.top=cy+'px'; requestAnimationFrame(cur); })();
+
+/* ── SCROLL PROGRESS ── */
+const pb = document.getElementById('pb');
+addEventListener('scroll', ()=>{ pb.style.width=Math.min(scrollY/(document.body.scrollHeight-innerHeight)*100,100)+'%'; });
+
+/* ── ACTIVE NAV ── */
+const secs=document.querySelectorAll('section[id]'), navAs=document.querySelectorAll('.nav-links a');
+new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) navAs.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id)); }),{threshold:0.3}).observe(document.body);
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) navAs.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id)); }),{threshold:0.3});
+secs.forEach(s=>io.observe(s));
+
+/* ── SCROLL BG SHIFT (subtle on light mode) ── */
+const bgMap = {
+  hero:'#f5f0e8', about:'#faf7f2', experience:'#f5f0e8',
+  skills:'#faf7f2', projects:'#f2ece0', clubs:'#faf7f2',
+  coursework:'#f5f0e8', extras:'#faf7f2', contact:'#f2ece0'
+};
+const io2=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) document.body.style.background=bgMap[e.target.id]||'#fafaf8'; }),{threshold:0.4});
+secs.forEach(s=>io2.observe(s));
+
+/* ── TYPING EFFECT ── */
+// EDIT: change these phrases to whatever you want to cycle through
+const phrases = [
+  'Finance & Business Analytics graduate.',
+  'Data-driven decision maker.',
+  'Ex BlackRock · JPMorgan · College Ave.',
+  'Interested in economic/financial consulting & research.',
+  'Building at the edge of markets & data.',
+];
+let pi=0, ci=0, del=false;
+const tel=document.getElementById('typed');
+function type(){
+  const ph=phrases[pi];
+  if(!del){
+    ci++; tel.textContent=ph.slice(0,ci);
+    if(ci===ph.length){ del=true; setTimeout(type,2600); return; }
+    setTimeout(type,38);
+  } else {
+    ci--; tel.textContent=ph.slice(0,ci);
+    if(ci===0){ del=false; pi=(pi+1)%phrases.length; setTimeout(type,400); return; }
+    setTimeout(type,18);
+  }
+}
+setTimeout(type,1400);
+
+/* ── MAGNETIC BUTTONS ── */
+document.querySelectorAll('.btn').forEach(b=>{
+  b.addEventListener('mousemove',e=>{
+    const r=b.getBoundingClientRect();
+    b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*0.16}px,${(e.clientY-r.top-r.height/2)*0.16}px) translateY(-2px)`;
+  });
+  b.addEventListener('mouseleave',()=>b.style.transform='');
+});
+
+/* ── COUNT UP ANIMATION on stat numbers ── */
+const countEls=document.querySelectorAll('.stat-num');
+const countObs=new IntersectionObserver(es=>{
+  es.forEach(e=>{
+    if(!e.isIntersecting) return;
+    const el=e.target, raw=el.textContent.trim();
+    const num=parseFloat(raw.replace(/[^0-9.]/g,''));
+    const suffix=raw.replace(/[0-9.]/g,'');
+    if(!isNaN(num) && num>1){
+      let start=0, dur=1200, t0=null;
+      function step(ts){
+        if(!t0) t0=ts;
+        const pct=Math.min((ts-t0)/dur,1);
+        const ease=1-Math.pow(1-pct,3);
+        el.textContent=suffix ? Math.round(ease*num)+suffix : (num%1===0?Math.round(ease*num):+(ease*num).toFixed(1));
+        if(pct<1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    countObs.unobserve(el);
+  });
+},{threshold:0.6});
+countEls.forEach(el=>countObs.observe(el));
+</script>
+
+</body>
+</html>
